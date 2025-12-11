@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../hooks/use-toast';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -28,7 +28,11 @@ export default function Login() {
           title: 'Welcome back!',
           description: 'You have successfully logged in.',
         });
-        navigate('/dashboard');
+        const isAdminEmail = (() => {
+          const e = email.trim().toLowerCase();
+          return e === 'admin@lms.com' || e.startsWith('admin');
+        })();
+        navigate(isAdminEmail ? '/admin' : '/dashboard');
       } else {
         toast({
           title: 'Login failed',

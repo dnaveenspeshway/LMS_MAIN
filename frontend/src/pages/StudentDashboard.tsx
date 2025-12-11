@@ -1,31 +1,34 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Award, TrendingUp, Clock, ArrowRight } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { StatsCard } from '@/components/dashboard/StatsCard';
-import { ProgressCard } from '@/components/dashboard/ProgressCard';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/contexts/AuthContext';
-import { mockCourses, mockEnrollments, mockCertificates } from '@/data/mockData';
+import { Navbar } from '../components/layout/Navbar';
+import { Footer } from '../components/layout/Footer';
+import { StatsCard } from '../components/dashboard/StatsCard';
+import { ProgressCard } from '../components/dashboard/ProgressCard';
+import { Button } from '../components/ui/button';
+import { useAuth } from '../contexts/AuthContext';
+import { mockCourses, mockEnrollments, mockCertificates } from '../data/mockData';
+import { Course, Enrollment, Certificate } from '../types/lms';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
 
   // Filter enrollments for current user
-  const userEnrollments = mockEnrollments.filter(e => e.userId === user?.id);
-  const userCertificates = mockCertificates.filter(c => c.userId === user?.id);
+  const userEnrollments: Enrollment[] = mockEnrollments.filter((e: Enrollment) => e.userId === user?.id);
+  const userCertificates: Certificate[] = mockCertificates.filter((c: Certificate) => c.userId === user?.id);
 
-  const enrolledCourses = userEnrollments.map(enrollment => {
-    const course = mockCourses.find(c => c.id === enrollment.courseId);
-    return { course, enrollment };
-  }).filter(item => item.course);
+  const enrolledCourses = userEnrollments
+    .map((enrollment: Enrollment) => {
+      const course = mockCourses.find((c: Course) => c.id === enrollment.courseId);
+      return { course, enrollment } as { course?: Course; enrollment: Enrollment };
+    })
+    .filter((item: { course?: Course; enrollment: Enrollment }) => !!item.course);
 
-  const completedCourses = userEnrollments.filter(e => e.isCompleted).length;
-  const inProgressCourses = userEnrollments.filter(e => !e.isCompleted).length;
-  const totalLessonsCompleted = userEnrollments.reduce((acc, e) => acc + e.completedLessons.length, 0);
+  const completedCourses = userEnrollments.filter((e: Enrollment) => e.isCompleted).length;
+  const inProgressCourses = userEnrollments.filter((e: Enrollment) => !e.isCompleted).length;
+  const totalLessonsCompleted = userEnrollments.reduce((acc: number, e: Enrollment) => acc + e.completedLessons.length, 0);
   const averageProgress = userEnrollments.length > 0
-    ? Math.round(userEnrollments.reduce((acc, e) => acc + e.progress, 0) / userEnrollments.length)
+    ? Math.round(userEnrollments.reduce((acc: number, e: Enrollment) => acc + e.progress, 0) / userEnrollments.length)
     : 0;
 
   return (
@@ -90,12 +93,12 @@ export default function StudentDashboard() {
 
           {enrolledCourses.length > 0 ? (
             <div className="grid gap-6 lg:grid-cols-2">
-              {enrolledCourses.map(({ course, enrollment }, index) => (
-                course && (
+              {enrolledCourses.map((item: { course?: Course; enrollment: Enrollment }, index: number) => (
+                item.course && (
                   <ProgressCard
-                    key={enrollment.id}
-                    course={course}
-                    enrollment={enrollment}
+                    key={item.enrollment.id}
+                    course={item.course}
+                    enrollment={item.enrollment}
                     index={index}
                   />
                 )
@@ -121,7 +124,7 @@ export default function StudentDashboard() {
 
           {userCertificates.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {userCertificates.map((cert, index) => (
+              {userCertificates.map((cert: Certificate, index: number) => (
                 <motion.div
                   key={cert.id}
                   initial={{ opacity: 0, y: 20 }}

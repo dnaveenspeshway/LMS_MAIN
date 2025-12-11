@@ -2,18 +2,19 @@ import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, XCircle, Award } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { mockCourses } from '@/data/mockData';
-import { useToast } from '@/hooks/use-toast';
+import { Button } from '../components/ui/button';
+import { Progress } from '../components/ui/progress';
+import { mockCourses } from '../data/mockData';
+import { useToast } from '../hooks/use-toast';
+import { Course, Quiz as QuizType, Question } from '../types/lms';
 
 export default function Quiz() {
   const { courseId, quizId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const course = mockCourses.find(c => c.id === courseId);
-  const quiz = course?.quizzes.find(q => q.id === quizId);
+  const course = mockCourses.find((c: Course) => c.id === courseId);
+  const quiz = course?.quizzes.find((q: QuizType) => q.id === quizId);
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
@@ -61,7 +62,7 @@ export default function Quiz() {
 
   const calculateScore = () => {
     let correct = 0;
-    quiz.questions.forEach((q, index) => {
+    quiz.questions.forEach((q: Question, index: number) => {
       if (selectedAnswers[index] === q.correctAnswer) {
         correct++;
       }
@@ -110,7 +111,7 @@ export default function Quiz() {
               </div>
 
               <div className="space-y-4">
-                {quiz.questions.map((q, index) => {
+                {quiz.questions.map((q: Question, index: number) => {
                   const isCorrect = selectedAnswers[index] === q.correctAnswer;
                   return (
                     <div
@@ -180,7 +181,7 @@ export default function Quiz() {
           <h2 className="mb-8 text-xl font-semibold text-foreground">{question.question}</h2>
 
           <div className="space-y-3">
-            {question.options.map((option, index) => {
+            {question.options.map((option: string, index: number) => {
               const isSelected = selectedAnswers[currentQuestion] === index;
               return (
                 <button
@@ -221,7 +222,7 @@ export default function Quiz() {
           </Button>
 
           <div className="flex gap-2">
-            {quiz.questions.map((_, index) => (
+            {quiz.questions.map((_unused: Question, index: number) => (
               <button
                 key={index}
                 onClick={() => setCurrentQuestion(index)}

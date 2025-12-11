@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { User } from '@/types/lms';
-import { mockUsers } from '@/data/mockData';
+import { User } from '../types/lms';
 
 interface AuthContextType {
   user: User | null;
@@ -16,13 +15,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    // Mock login - in real app, this would call API
-    const foundUser = mockUsers.find(u => u.email === email);
-    if (foundUser) {
-      setUser(foundUser);
-      return true;
-    }
-    return false;
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail) return false;
+
+    const role: User['role'] = trimmedEmail === 'admin@lms.com' || trimmedEmail.startsWith('admin')
+      ? 'admin'
+      : 'student';
+
+    const name = trimmedEmail.split('@')[0] || 'User';
+    const newUser: User = {
+      id: (globalThis.crypto?.randomUUID?.() ?? String(Date.now())),
+      name,
+      email: trimmedEmail,
+      role,
+      avatar: undefined,
+      createdAt: new Date(),
+    };
+    setUser(newUser);
+    return true;
   };
 
   const logout = () => {

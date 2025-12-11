@@ -2,12 +2,26 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, Filter, SlidersHorizontal } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { CourseGrid } from '@/components/courses/CourseGrid';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { mockCourses, categories } from '@/data/mockData';
+import { Navbar } from '../components/layout/Navbar';
+import { Footer } from '../components/layout/Footer';
+import { CourseGrid } from '../components/courses/CourseGrid';
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
+import { categories } from '../data/mockData';
+import { Course } from '../types/lms';
+
+const STORAGE_KEY = 'lms:courses';
+
+function loadCourses(): Course[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Course[];
+    return parsed.map((c) => ({ ...c, createdAt: new Date(c.createdAt) }));
+  } catch {
+    return [];
+  }
+}
 
 export default function Courses() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,11 +29,12 @@ export default function Courses() {
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'All');
   const [selectedLevel, setSelectedLevel] = useState('All');
   const [priceRange, setPriceRange] = useState('All');
+  const [courses, setCourses] = useState<Course[]>(loadCourses());
 
   const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
   const priceRanges = ['All', 'Free', 'Under $50', '$50 - $100', 'Over $100'];
 
-  const filteredCourses = mockCourses.filter((course) => {
+  const filteredCourses = courses.filter((course: Course) => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       course.description.toLowerCase().includes(searchQuery.toLowerCase());
     
@@ -50,7 +65,7 @@ export default function Courses() {
           >
             <h1 className="mb-4 text-4xl font-bold text-foreground">Explore Courses</h1>
             <p className="mb-8 text-lg text-muted-foreground">
-              Discover {mockCourses.length}+ courses to help you reach your goals
+              Discover {courses.length}+ courses to help you reach your goals
             </p>
 
             {/* Search Bar */}
@@ -60,7 +75,7 @@ export default function Courses() {
                 type="search"
                 placeholder="Search for courses..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                 className="h-12 pl-12 pr-4 text-base"
               />
             </div>
@@ -80,7 +95,7 @@ export default function Courses() {
 
             {/* Category Filter */}
             <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
+              {categories.map((category: string) => (
                 <button
                   key={category}
                   onClick={() => setSelectedCategory(category)}

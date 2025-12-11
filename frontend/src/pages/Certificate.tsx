@@ -1,9 +1,9 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Download, Award, Calendar, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { mockCertificates, mockCourses } from '@/data/mockData';
-import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '../components/ui/button';
+import { mockCertificates, mockCourses } from '../data/mockData';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Certificate() {
   const { courseId } = useParams();

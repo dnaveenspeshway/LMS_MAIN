@@ -5,14 +5,15 @@ import {
   Play, Clock, BookOpen, Users, Star, Award, CheckCircle2, 
   ChevronDown, ChevronUp, Lock, ArrowLeft 
 } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { mockCourses, mockEnrollments } from '@/data/mockData';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { Navbar } from '../components/layout/Navbar';
+import { Footer } from '../components/layout/Footer';
+import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
+import { Progress } from '../components/ui/progress';
+import { mockEnrollments } from '../data/mockData';
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../hooks/use-toast';
+import { Course, Enrollment, Lesson, Quiz } from '../types/lms';
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -20,9 +21,21 @@ export default function CourseDetail() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [expandedSection, setExpandedSection] = useState<string | null>('lessons');
+  const STORAGE_KEY = 'lms:courses';
+  const loadCourses = (): Course[] => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as Course[];
+      return parsed.map((c) => ({ ...c, createdAt: new Date(c.createdAt) }));
+    } catch {
+      return [];
+    }
+  };
 
-  const course = mockCourses.find(c => c.id === id);
-  const enrollment = mockEnrollments.find(e => e.courseId === id && e.userId === user?.id);
+  const storedCourses = loadCourses();
+  const course = storedCourses.find((c: Course) => c.id === id);
+  const enrollment = mockEnrollments.find((e: Enrollment) => e.courseId === id && e.userId === user?.id);
   const isEnrolled = !!enrollment;
 
   if (!course) {
@@ -52,11 +65,12 @@ export default function CourseDetail() {
     });
   };
 
-  const levelColors = {
+  const levelColors: Record<Course['level'], string> = {
     Beginner: 'bg-success/10 text-success border-success/20',
     Intermediate: 'bg-accent/10 text-accent border-accent/20',
     Advanced: 'bg-destructive/10 text-destructive border-destructive/20',
   };
+  const levelKey = course.level as keyof typeof levelColors;
 
   return (
     <div className="min-h-screen bg-background">
@@ -84,7 +98,7 @@ export default function CourseDetail() {
                 transition={{ duration: 0.5 }}
               >
                 <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <Badge className={levelColors[course.level]}>{course.level}</Badge>
+                  <Badge className={levelColors[levelKey]}>{course.level}</Badge>
                   <span className="text-sm text-primary">{course.category}</span>
                 </div>
 
@@ -211,7 +225,7 @@ export default function CourseDetail() {
                 {expandedSection === 'lessons' && (
                   <div className="border-t border-border">
                     {course.lessons.length > 0 ? (
-                      course.lessons.map((lesson, index) => {
+                      course.lessons.map((lesson: Lesson, index: number) => {
                         const isCompleted = enrollment?.completedLessons.includes(lesson.id);
                         return (
                           <div
@@ -256,7 +270,7 @@ export default function CourseDetail() {
                     <Badge variant="secondary">{course.quizzes.length} quiz</Badge>
                   </div>
                   <div className="border-t border-border">
-                    {course.quizzes.map((quiz) => (
+                    {course.quizzes.map((quiz: Quiz) => (
                       <div key={quiz.id} className="flex items-center justify-between p-4">
                         <div>
                           <p className="font-medium text-foreground">{quiz.title}</p>
