@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Play, BookOpen, Award, Users, TrendingUp, Star, CheckCircle } from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Navbar } from '../components/layout/Navbar';
-import { Footer } from '../components/layout/Footer';
-import { CourseGrid } from '../components/courses/CourseGrid';
-import { mockCourses, categories } from '../data/mockData';
+import { Button } from '@/components/ui/button';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { CourseGrid } from '@/components/courses/CourseGrid';
+import { mockCourses, categories } from '@/data/mockData';
 
 const features = [
   {
@@ -185,7 +185,7 @@ export default function Index() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">
-            {categories.slice(1).map((category: string, index: number) => (
+            {categories.slice(1).map((category, index) => (
               <motion.div
                 key={category}
                 initial={{ opacity: 0, scale: 0.9 }}

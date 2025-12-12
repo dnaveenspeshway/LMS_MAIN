@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
@@ -18,45 +18,21 @@ import {
 } from '../components/ui/dropdown-menu';
 import { Course } from '../types/lms';
 import { useToast } from '../hooks/use-toast';
-
-const STORAGE_KEY = 'lms:courses';
-
-function loadCourses(): Course[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Course[];
-    return parsed.map((c) => ({ ...c, createdAt: new Date(c.createdAt) }));
-  } catch {
-    return [];
-  }
-}
-
-function saveCourses(courses: Course[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
-}
+import { mockCourses } from '../data/mockData';
 
 export default function AdminDashboard() {
   const { toast } = useToast();
   const [courses, setCourses] = useState<Course[]>([]);
 
-  useEffect(() => {
-    setCourses(loadCourses());
-  }, []);
-
   const stats = {
-    totalCourses: courses.length,
-    totalStudents: courses.reduce((acc, c) => acc + (c.studentsEnrolled || 0), 0),
-    totalEnrollments: courses.reduce((acc, c) => acc + (c.studentsEnrolled || 0), 0),
-    totalRevenue: courses.reduce((acc, c) => acc + (c.price || 0) * (c.studentsEnrolled || 0), 0),
+    totalCourses: 0,
+    totalStudents: 0,
+    totalEnrollments: 0,
+    totalRevenue: 0,
   };
 
   const handleDeleteCourse = (courseId: string) => {
-    setCourses(prev => {
-      const updated = prev.filter(c => c.id !== courseId);
-      saveCourses(updated);
-      return updated;
-    });
+    setCourses(prev => prev.filter(c => c.id !== courseId));
     toast({
       title: 'Course deleted',
       description: 'The course has been removed successfully.',
@@ -226,13 +202,35 @@ export default function AdminDashboard() {
         {/* Recent Activity */}
         <section>
           <h2 className="mb-6 text-2xl font-bold text-foreground">Recent Enrollments</h2>
-          <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-12 text-center">
-            <BookOpen className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold text-foreground">No recent activity</h3>
-            <p className="mb-4 text-muted-foreground">Enrollments will appear here once students join your courses.</p>
-            <Button variant="gradient" asChild>
-              <Link to="/admin/courses/new">Create your first course</Link>
-            </Button>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="divide-y divide-border">
+              {[1, 2, 3, 4, 5].map((_, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  className="flex items-center justify-between px-6 py-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={`https://api.dicebear.com/7.x/avataaars/svg?seed=user${index}`}
+                      alt="User"
+                      className="h-10 w-10 rounded-full"
+                    />
+                    <div>
+                      <p className="font-medium text-foreground">User {index + 1}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Enrolled in {mockCourses[index % mockCourses.length]?.title}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {index + 1} hour{index > 0 ? 's' : ''} ago
+                  </span>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </section>
       </main>

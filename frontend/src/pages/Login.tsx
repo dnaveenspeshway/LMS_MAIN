@@ -28,11 +28,7 @@ export default function Login() {
           title: 'Welcome back!',
           description: 'You have successfully logged in.',
         });
-        const isAdminEmail = (() => {
-          const e = email.trim().toLowerCase();
-          return e === 'admin@lms.com' || e.startsWith('admin');
-        })();
-        navigate(isAdminEmail ? '/admin' : '/dashboard');
+        navigate('/dashboard');
       } else {
         toast({
           title: 'Login failed',
